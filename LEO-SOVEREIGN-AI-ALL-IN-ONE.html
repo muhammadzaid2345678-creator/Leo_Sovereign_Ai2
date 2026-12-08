@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LEO SOVEREIGN AI — Developed by Leo Software Developments</title>
+  <meta name="description" content="LEO SOVEREIGN AI — 3D Neural Voice & Omni-Knowledge Mobile Control System developed by Leo Software Developments." />
+  <style>
+    :root {
+      --bg-void: #050508;
+      --panel-dark: rgba(12, 13, 20, 0.84);
+      --border-glow: rgba(255, 90, 20, 0.35);
+      --orange: #ff6b00;
+      --red: #ff1e27;
+      --blue: #00d4ff;
+      --text-main: #f4f6fb;
+      --text-muted: #98a2b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; min-height: 100vh;
+      background: radial-gradient(circle at 50% 0%, #140c18 0%, #050508 65%);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+    }
+
+    #wave-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative; z-index: 2;
+      max-width: 1440px; margin: 0 auto;
+      padding: 18px 20px 28px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+
+    /* HEADER */
+    .top-header {
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px;
+    }
+    .brand-title {
+      font-size: clamp(1.75rem, 3.8vw, 3.1rem);
+      font-weight: 900; letter-spacing: 0.14em;
+      background: linear-gradient(90deg, #ffffff 10%, #ff8c3b 45%, #ff2a2a 70%, #00d4ff 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 35px rgba(255, 85, 0, 0.35);
+    }
+    .dev-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 18px; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(255,107,0,0.16), rgba(0,212,255,0.14));
+      border: 1px solid rgba(255, 130, 40, 0.5);
+      box-shadow: 0 0 22px rgba(255, 90, 0, 0.25), inset 0 0 12px rgba(0, 212, 255, 0.18);
+      font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; color: #ffd9bd;
+    }
+    .status-dot {
+      width: 9px; height: 9px; border-radius: 50%;
+      background: #00f59b; box-shadow: 0 0 10px #00f59b;
+      animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot { 0%,100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.6; } }
+
+    .header-actions {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px;
+    }
+    .action-chip {
+      background: rgba(16, 19, 30, 0.9);
+      border: 1px solid rgba(0, 212, 255, 0.35);
+      color: #cfefff; padding: 6px 14px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .action-chip:hover {
+      border-color: var(--orange); color: #fff;
+      box-shadow: 0 0 16px rgba(255, 107, 0, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* MAIN 3-COLUMN GRID */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr 330px;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .glass-card {
+      background: var(--panel-dark);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      position: relative; overflow: hidden;
+    }
+
+    /* LEFT: CYBER LION REACTOR */
+    .lion-panel {
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: 20px 16px;
+      border-color: rgba(255, 95, 20, 0.35);
+      background: radial-gradient(circle at 50% 48%, rgba(255, 70, 0, 0.16) 0%, rgba(10, 12, 18, 0.92) 72%);
+    }
+    .reactor-stage {
+      position: relative; width: 270px; height: 270px;
+      display: flex; align-items: center; justify-content: center;
+      margin: auto 0;
+    }
+    #lion-waves {
+      position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+    }
+    .lion-core {
+      position: relative; z-index: 3; width: 156px; height: 156px;
+      filter: drop-shadow(0 0 22px rgba(255, 94, 0, 0.75)) drop-shadow(0 0 12px rgba(0, 212, 255, 0.55));
+      animation: floatLion 4s ease-in-out infinite;
+      cursor: pointer;
+    }
+    @keyframes floatLion {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-7px) scale(1.03); }
+    }
+    .reactor-stats {
+      width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 110, 30, 0.25);
+      border-radius: 12px; padding: 8px 10px; text-align: center;
+    }
+    .stat-label { font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .stat-val { font-size: 0.9rem; font-weight: 700; color: var(--blue); margin-top: 2px; }
+
+    /* CENTER: OMNI-KNOWLEDGE CHAT */
+    .chat-panel {
+      display: flex; flex-direction: column;
+      min-height: 580px;
+      border-color: rgba(0, 212, 255, 0.25);
+    }
+    .chat-topbar {
+      padding: 14px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; flex-direction: column; gap: 10px;
+      background: rgba(8, 10, 16, 0.7);
+    }
+    .chat-heading-row {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .chat-heading-row h2 {
+      font-size: 1.02rem; font-weight: 700; letter-spacing: 0.03em; color: #fff;
+    }
+    .tts-toggle {
+      background: rgba(0, 212, 255, 0.14); border: 1px solid rgba(0, 212, 255, 0.45);
+      color: #8ceaff; padding: 4px 11px; border-radius: 999px; font-size: 0.74rem; cursor: pointer;
+    }
+    .tts-toggle.active {
+      background: linear-gradient(90deg, var(--orange), var(--red));
+      border-color: transparent; color: #fff;
+    }
+
+    .domain-tabs {
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 2px;
+    }
+    .domain-tab {
+      white-space: nowrap; padding: 6px 12px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 600; cursor: pointer;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted); transition: 0.2s;
+    }
+    .domain-tab.active {
+      background: linear-gradient(135deg, rgba(255,107,0,0.28), rgba(255,30,39,0.28));
+      border-color: var(--orange); color: #fff;
+      box-shadow: 0 0 14px rgba(255, 107, 0, 0.35);
+    }
+
+    .chat-messages {
+      flex: 1; padding: 16px 18px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 12px;
+      max-height: 410px;
+    }
+    .msg {
+      max-width: 88%; padding: 12px 15px; border-radius: 16px;
+      font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap;
+      animation: fadeUp 0.25s ease;
+    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .msg.ai {
+      align-self: flex-start;
+      background: linear-gradient(145deg, rgba(20, 25, 40, 0.95), rgba(13, 16, 26, 0.95));
+      border: 1px solid rgba(0, 212, 255, 0.32);
+      border-left: 3px solid var(--orange);
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #ff5e00, #d9162a);
+      color: #fff; box-shadow: 0 6px 20px rgba(255, 50, 20, 0.3);
+    }
+
+    .quick-prompts {
+      padding: 8px 16px; display: flex; gap: 6px; overflow-x: auto;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .qp-btn {
+      white-space: nowrap; font-size: 0.73rem; padding: 5px 10px; border-radius: 8px;
+      background: rgba(0, 212, 255, 0.08); border: 1px solid rgba(0, 212, 255, 0.25);
+      color: #bfefff; cursor: pointer;
+    }
+    .qp-btn:hover { background: rgba(255, 107, 0, 0.2); border-color: var(--orange); color: #fff; }
+
+    .chat-input-bar {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex; align-items: center; gap: 10px;
+      background: rgba(6, 8, 13, 0.9);
+    }
+    .mic-btn {
+      width: 44px; height: 44px; border-radius: 50%; border: none; cursor: pointer;
+      background: linear-gradient(135deg, var(--orange), var(--red));
+      color: #fff; font-size: 1.15rem; flex-shrink: 0;
+      box-shadow: 0 0 18px rgba(255, 65, 0, 0.55);
+      transition: transform 0.2s;
+    }
+    .mic-btn.listening {
+      animation: micPulse 1s infinite;
+      background: linear-gradient(135deg, #00d4ff, #0066ff);
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.85);
+    }
+    @keyframes micPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.13); } }
+
+    .chat-input {
+      flex: 1; background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px; padding: 11px 14px;
+      color: #fff; font-size: 0.9rem; outline: none;
+    }
+    .chat-input:focus { border-color: var(--blue); box-shadow: 0 0 12px rgba(0, 212, 255, 0.25); }
+    .send-btn {
+      padding: 11px 18px; border-radius: 12px; border: none; cursor: pointer;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      color: #fff; font-weight: 700; font-size: 0.88rem;
+    }
+
+    /* RIGHT: LIVE FLOATING 3D MOBILE HUD */
+    .phone-stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px 14px;
+      perspective: 1100px;
+      border-color: rgba(0, 212, 255, 0.32);
+    }
+    .phone-3d {
+      width: 280px;
+      background: linear-gradient(160deg, #121522 0%, #07080d 100%);
+      border-radius: 38px;
+      padding: 14px;
+      border: 2px solid rgba(255, 110, 30, 0.65);
+      box-shadow:
+        -12px 18px 40px rgba(0, 0, 0, 0.85),
+        0 0 28px rgba(255, 85, 0, 0.35),
+        inset 0 0 18px rgba(0, 212, 255, 0.25);
+      transform: rotateY(-8deg) rotateX(4deg);
+      transition: transform 0.25s ease-out, box-shadow 0.25s ease;
+    }
+    .phone-3d:hover {
+      transform: rotateY(0deg) rotateX(0deg) translateY(-4px);
+      box-shadow: 0 24px 50px rgba(0, 212, 255, 0.3), 0 0 32px rgba(255, 90, 0, 0.45);
+    }
+    .phone-notch {
+      width: 96px; height: 18px; background: #030407;
+      border-radius: 0 0 14px 14px; margin: -14px auto 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .phone-status {
+      display: flex; justify-content: space-between; font-size: 0.72rem;
+      color: #cbd5e1; padding: 0 6px 10px;
+    }
+    .toggles-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 12px;
+    }
+    .hw-tile {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px; padding: 10px 6px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; transition: 0.2s; color: #cbd5e1; font-size: 0.72rem;
+    }
+    .hw-tile span.ico { font-size: 1.15rem; }
+    .hw-tile.on {
+      background: linear-gradient(135deg, rgba(255, 107, 0, 0.35), rgba(255, 30, 39, 0.35));
+      border-color: var(--orange); color: #fff;
+      box-shadow: 0 0 14px rgba(255, 107, 0, 0.45);
+    }
+    .hw-tile.blue-on {
+      background: linear-gradient(135deg, rgba(0, 212, 255, 0.32), rgba(0, 102, 255, 0.32));
+      border-color: var(--blue); color: #fff;
+      box-shadow: 0 0 14px rgba(0, 212, 255, 0.45);
+    }
+
+    .sliders-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 14px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;
+    }
+    .slider-row {
+      display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: #cbd5e1;
+    }
+    .slider-row input[type="range"] {
+      flex: 1; accent-color: var(--orange); cursor: pointer;
+    }
+
+    .apps-dock {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 10px 8px; border-radius: 18px;
+      border: 1px solid rgba(0, 212, 255, 0.22);
+    }
+    .app-icon {
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; font-size: 0.65rem; color: #dbeafe;
+      transition: transform 0.2s;
+    }
+    .app-icon:hover { transform: scale(1.1); }
+    .app-badge {
+      width: 40px; height: 40px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.15rem; font-weight: 700; color: #fff;
+    }
+    .phone-log {
+      margin-top: 10px; font-size: 0.73rem; text-align: center;
+      color: var(--blue); min-height: 18px; font-weight: 600;
+    }
+
+    /* MODAL FOR ANDROID APK & API KEY */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(2, 4, 10, 0.85); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      max-width: 680px; width: 100%; max-height: 86vh; overflow-y: auto;
+      background: #0d101b; border: 1px solid var(--orange);
+      border-radius: 20px; padding: 22px;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.9);
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
+    }
+    .close-btn {
+      background: rgba(255,255,255,0.1); border: none; color: #fff;
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1rem;
+    }
+    pre.code-block {
+      background: #05070d; border: 1px solid rgba(0,212,255,0.3);
+      border-radius: 12px; padding: 14px; font-size: 0.78rem;
+      color: #a5f3fc; overflow-x: auto; line-height: 1.45; margin-top: 10px;
+    }
+
+    footer.site-footer {
+      text-align: center; font-size: 0.8rem; color: var(--text-muted);
+      padding-top: 6px;
+    }
+    footer.site-footer strong { color: #ff9c54; }
+
+    /* RESPONSIVE */
+    @media (max-width: 1120px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .reactor-stage { width: 230px; height: 230px; }
+      .phone-3d { transform: none; width: 100%; max-width: 340px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="wave-bg"></canvas>
+
+  <div class="app-shell">
+    <header class="top-header">
+      <h1 class="brand-title">LEO SOVEREIGN AI</h1>
+      <div class="dev-pill">
+        <span class="status-dot"></span>
+        <span>Developed by Leo Software Developments</span>
+      </div>
+      <div class="header-actions">
+        <button class="action-chip" onclick="openModal('apiModal')">⚙️ Connect Live API Key (Client / Vercel)</button>
+        <button class="action-chip" onclick="openModal('androidModal')">📱 Native Android Accessibility Bridge (APK Code)</button>
+        <button class="action-chip" onclick="triggerShockwave(2.2)">⚡ Pulse Lion Wave Core</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <!-- LEFT: 3D CYBER LION REACTOR -->
+      <section class="glass-card lion-panel">
+        <div style="text-align:center;">
+          <div style="font-size:0.75rem; letter-spacing:0.14em; color:#ff984f; font-weight:700;">NEURAL WAVE EMITTER</div>
+          <div style="font-size:0.72rem; color:var(--text-muted);">Tap Lion Core to Surge Energy Waves</div>
+        </div>
+
+        <div class="reactor-stage">
+          <canvas id="lion-waves" width="270" height="270"></canvas>
+          <!-- Custom Geometric Cyber Lion Emblem -->
+          <svg class="lion-core" onclick="triggerShockwave(2.5)" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="maneGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff9900"/>
+                <stop offset="50%" stop-color="#ff2a1f"/>
+                <stop offset="100%" stop-color="#00d4ff"/>
+              </linearGradient>
+              <linearGradient id="faceGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#1e2436"/>
+                <stop offset="100%" stop-color="#0a0c14"/>
+              </linearGradient>
+            </defs>
+            <!-- Outer Angular Mane -->
+            <polygon points="100,8 134,26 168,24 182,58 194,94 178,132 158,166 126,186 100,194 74,186 42,166 22,132 6,94 18,58 32,24 66,26"
+                     fill="url(#maneGrad)" opacity="0.92"/>
+            <!-- Inner Dark Mane Shield -->
+            <polygon points="100,22 128,36 154,38 166,68 174,98 158,130 138,158 100,176 62,158 42,130 26,98 34,68 46,38 72,36"
+                     fill="#0c0e17" stroke="#ff6b00" stroke-width="2.5"/>
+            <!-- Lion Face Armor -->
+            <polygon points="100,42 134,56 142,92 126,134 100,152 74,134 58,92 66,56"
+                     fill="url(#faceGrad)" stroke="#00d4ff" stroke-width="2"/>
+            <!-- Forehead Neural Crest -->
+            <polygon points="100,48 112,72 100,88 88,72" fill="#ff6b00"/>
+            <!-- Glowing Cyber Eyes -->
+            <polygon points="72,84 90,88 86,96 70,92" fill="#00f0ff"/>
+            <polygon points="128,84 110,88 114,96 130,92" fill="#00f0ff"/>
+            <!-- Nose & Muzzle -->
+            <polygon points="92,108 108,108 100,120" fill="#ff3b1f"/>
+            <polyline points="84,130 100,122 116,130" fill="none" stroke="#ff8c3b" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="reactor-stats">
+          <div class="stat-box">
+            <div class="stat-label">Wave Frequency</div>
+            <div class="stat-val" id="freqVal">432 Hz</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Knowledge Base</div>
+            <div class="stat-val">GLOBAL 360°</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER: OMNI-KNOWLEDGE AI & VOICE ASSISTANT -->
+      <section class="glass-card chat-panel">
+        <div class="chat-topbar">
+          <div class="chat-heading-row">
+            <h2>Omni-Knowledge AI &amp; Voice Command Core</h2>
+            <button id="ttsBtn" class="tts-toggle active" onclick="toggleTTS()">🔊 Voice Reply: ON</button>
+          </div>
+          <div class="domain-tabs" id="domainTabs">
+            <button class="domain-tab active" data-mode="all">🌐 All Knowledge</button>
+            <button class="domain-tab" data-mode="history">🏛️ World History</button>
+            <button class="domain-tab" data-mode="states">🗺️ International States</button>
+            <button class="domain-tab" data-mode="science">⚛️ General &amp; Science</button>
+            <button class="domain-tab" data-mode="mobile">📱 Mobile Control</button>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="msg ai">Assalam-o-Alaikum! Main <strong>LEO SOVEREIGN AI</strong> hoon — <em>Developed by Leo Software Developments</em>.
+
+Mujh se aap <strong>World History</strong>, <strong>195 International States (capitals, geopolitics, economy)</strong>, <strong>General Knowledge &amp; Science</strong> ke kisi bhi topic par sawal pooch sakte hain, ya bol kar / likh kar <strong>Mobile Functions</strong> control karein (jaise: <em>"Turn on Wi-Fi"</em>, <em>"Open WhatsApp"</em>, <em>"Torch on karo"</em>).</div>
+        </div>
+
+        <div class="quick-prompts">
+          <button class="qp-btn" onclick="quickAsk('Turn on Wi-Fi and Torch')">⚡ Wi-Fi + Torch On</button>
+          <button class="qp-btn" onclick="quickAsk('Open WhatsApp')">💬 Open WhatsApp</button>
+          <button class="qp-btn" onclick="quickAsk('Tell me about Pakistan, Turkey, and Japan capitals and history')">🌍 International States</button>
+          <button class="qp-btn" onclick="quickAsk('Explain the Ottoman Empire and Mughal Empire in brief')">🏛️ World History</button>
+        </div>
+
+        <div class="chat-input-bar">
+          <button id="micBtn" class="mic-btn" title="Speak Command" onclick="toggleVoice()">🎙️</button>
+          <input id="chatInput" class="chat-input" type="text" placeholder="Ask anything or speak a mobile command..." onkeydown="if(event.key==='Enter') sendMessage()" />
+          <button class="send-btn" onclick="sendMessage()">Send ➤</button>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIVE FLOATING 3D MOBILE HUD -->
+      <section class="glass-card phone-stage">
+        <div style="font-size:0.75rem; letter-spacing:0.12em; color:var(--blue); font-weight:700; margin-bottom:10px;">
+          LIVE 3D MOBILE AGENT HUD
+        </div>
+
+        <div class="phone-3d" id="phone3d">
+          <div class="phone-notch"></div>
+          <div class="phone-status">
+            <span id="phoneClock">11:00 AM</span>
+            <span>5G • AI LINKED • 98%</span>
+          </div>
+
+          <div class="toggles-grid">
+            <div class="hw-tile blue-on" id="tile-wifi" onclick="toggleHW('wifi')">
+              <span class="ico">📶</span><span>Wi-Fi</span>
+            </div>
+            <div class="hw-tile" id="tile-bluetooth" onclick="toggleHW('bluetooth')">
+              <span class="ico">ᛒ</span><span>Bluetooth</span>
+            </div>
+            <div class="hw-tile" id="tile-torch" onclick="toggleHW('torch')">
+              <span class="ico">🔦</span><span>Torch</span>
+            </div>
+            <div class="hw-tile blue-on" id="tile-gps" onclick="toggleHW('gps')">
+              <span class="ico">📍</span><span>GPS</span>
+            </div>
+            <div class="hw-tile" id="tile-silent" onclick="toggleHW('silent')">
+              <span class="ico">🔕</span><span>Silent</span>
+            </div>
+            <div class="hw-tile on" id="tile-guard" onclick="toggleHW('guard')">
+              <span class="ico">🛡️</span><span>AI Guard</span>
+            </div>
+          </div>
+
+          <div class="sliders-box">
+            <div class="slider-row">
+              <span>☀️</span>
+              <input id="brightSlider" type="range" min="20" max="100" value="85" oninput="updateSlider('Brightness', this.value)" />
+              <span id="brightVal">85%</span>
+            </div>
+            <div class="slider-row">
+              <span>🔊</span>
+              <input id="volSlider" type="range" min="0" max="100" value="70" oninput="updateSlider('Volume', this.value)" />
+              <span id="volVal">70%</span>
+            </div>
+          </div>
+
+          <div class="apps-dock">
+            <div class="app-icon" onclick="launchApp('WhatsApp', 'https://wa.me/')">
+              <div class="app-badge" style="background:linear-gradient(135deg,#25D366,#128C7E);">💬</div>
+              <span>WhatsApp</span>
+            </div>
+            <div class="app-icon" onclick="launchApp('Dialer', 'tel:')">
+              <div class="app-badge" style="background:linear-gradient(135deg,#00c6ff,#0072ff);">📞</div>
+              <span>Dialer</span>
+            </div>
+            <div class="app-icon" onclick="launchApp('Maps', 'https://maps.google.com')">
+              <div class="app-badge" style="background:linear-gradient(135deg,#ff6b00,#ff1e27);">🗺️</div>
+              <span>Maps</span>
+            </div>
+            <div class="app-icon" onclick="launchApp('YouTube', 'https://youtube.com')">
+              <div class="app-badge" style="background:linear-gradient(135deg,#ff0033,#990011);">▶️</div>
+              <span>YouTube</span>
+            </div>
+          </div>
+
+          <div class="phone-log" id="phoneLog">Ready for Voice / Touch Execution</div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      Engineered &amp; <strong>Developed by Leo Software Developments</strong> • Contact: muhammadzaid2345678@gmail.com
+    </footer>
+  </div>
+
+  <!-- MODAL 1: DIRECT API KEY CONFIG (WORKS EVEN WITHOUT BACKEND) -->
+  <div class="modal-backdrop" id="apiModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Connect Free Gemini / Groq API Key</h3>
+        <button class="close-btn" onclick="closeModal('apiModal')">✕</button>
+      </div>
+      <p style="font-size:0.86rem; color:#cbd5e1; line-height:1.5;">
+        Yeh single-file system automatically <code>/api/chat</code> se connect hota hai. Agar aap isay bina server ke (direct browser ya kisi bhi hosting par) chalana chahte hain, to apni free <strong>Google Gemini API Key</strong> neeche save karein:
+      </p>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <input id="clientApiKeyInput" type="password" class="chat-input" placeholder="Paste AIzaSy... Gemini API Key here" />
+        <button class="send-btn" onclick="saveClientKey()">Save Key</button>
+      </div>
+      <p id="keySaveStatus" style="font-size:0.8rem; color:#00f59b; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- MODAL 2: NATIVE ANDROID ACCESSIBILITY BRIDGE -->
+  <div class="modal-backdrop" id="androidModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>📱 Android Accessibility &amp; WebView Bridge (Kotlin)</h3>
+        <button class="close-btn" onclick="closeModal('androidModal')">✕</button>
+      </div>
+      <p style="font-size:0.84rem; color:#cbd5e1; line-height:1.5;">
+        Is web app ko asli Android APK mein wrap karke poore phone (WhatsApp auto-send, system settings, screen clicks) ko control karne ke liye apne Android Studio project mein yeh <strong>JavascriptInterface + AccessibilityService</strong> bridge lagayein:
+      </p>
+      <pre class="code-block">// 1. MainActivity.kt — Connect LEO SOVEREIGN AI WebView to Android System
+webView.settings.javaScriptEnabled = true
+webView.addJavascriptInterface(LeoDeviceBridge(this), "LeoAndroidBridge")
+webView.loadUrl("https://YOUR-VERCEL-URL.vercel.app")
+
+class LeoDeviceBridge(private val ctx: Context) {
+    @JavascriptInterface
+    fun executeCommand(action: String, target: String) {
+        when (action) {
+            "OPEN_APP" -> {
+                val pkg = when(target.lowercase()) {
+                    "whatsapp" -> "com.whatsapp"
+                    "youtube" -> "com.google.android.youtube"
+                    "maps" -> "com.google.android.apps.maps"
+                    else -> null
+                }
+                pkg?.let { ctx.packageManager.getLaunchIntentForPackage(it)?.let { i -> ctx.startActivity(i) } }
+            }
+            "TOGGLE_TORCH" -> {
+                val cam = ctx.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+                cam.setTorchMode(cam.cameraIdList[0], target == "ON")
+            }
+            "DIAL_NUMBER" -> {
+                val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$target"))
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(intent)
+            }
+        }
+    }
+}</pre>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. LIVE 3D BACKGROUND ENERGY WAVES (ORANGE / RED / BLUE)
+    ========================================================= */
+    const bgCanvas = document.getElementById('wave-bg');
+    const bgCtx = bgCanvas.getContext('2d');
+    let waveSurge = 1;
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeBg);
+    resizeBg();
+
+    let t = 0;
+    function renderBgWaves() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      const colors = [
+        'rgba(255, 107, 0, 0.22)',
+        'rgba(255, 30, 39, 0.18)',
+        'rgba(0, 212, 255, 0.20)'
+      ];
+      colors.forEach((col, idx) => {
+        bgCtx.beginPath();
+        bgCtx.strokeStyle = col;
+        bgCtx.lineWidth = 2;
+        for (let x = 0; x <= bgCanvas.width; x += 18) {
+          const y = bgCanvas.height * 0.52 +
+            Math.sin(x * 0.004 + t + idx * 1.4) * (45 * waveSurge) +
+            Math.cos(x * 0.009 - t * 1.3) * (22 * waveSurge);
+          if (x === 0) bgCtx.moveTo(x, y);
+          else bgCtx.lineTo(x, y);
+        }
+        bgCtx.stroke();
+      });
+      t += 0.025 * waveSurge;
+      waveSurge += (1 - waveSurge) * 0.04;
+      requestAnimationFrame(renderBgWaves);
+    }
+    renderBgWaves();
+
+    /* =========================================================
+       2. LION REACTOR SHOCKWAVE RINGS
+    ========================================================= */
+    const lionCanvas = document.getElementById('lion-waves');
+    const lCtx = lionCanvas.getContext('2d');
+    const rings = [];
+
+    function triggerShockwave(boost = 2.0) {
+      waveSurge = boost;
+      document.getElementById('freqVal').textContent = Math.round(432 * boost) + ' Hz';
+      const palette = ['#ff6b00', '#ff1e27', '#00d4ff'];
+      palette.forEach((color, i) => {
+        rings.push({ r: 42 + i * 10, alpha: 0.95, color, speed: 2.2 + i * 0.45 });
+      });
+    }
+
+    setInterval(() => {
+      rings.push({ r: 48, alpha: 0.75, color: Math.random() > 0.4 ? '#ff6b00' : '#00d4ff', speed: 1.5 });
+    }, 900);
+
+    function renderLionRings() {
+      lCtx.clearRect(0, 0, 270, 270);
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const ring = rings[i];
+        lCtx.beginPath();
+        lCtx.arc(135, 135, ring.r, 0, Math.PI * 2);
+        lCtx.strokeStyle = ring.color;
+        lCtx.globalAlpha = Math.max(0, ring.alpha);
+        lCtx.lineWidth = 2.4;
+        lCtx.stroke();
+        ring.r += ring.speed;
+        ring.alpha -= 0.014;
+        if (ring.alpha <= 0 || ring.r > 132) rings.splice(i, 1);
+      }
+      lCtx.globalAlpha = 1;
+      requestAnimationFrame(renderLionRings);
+    }
+    renderLionRings();
+
+    /* =========================================================
+       3. LIVE FLOATING 3D MOBILE HUD CONTROLS
+    ========================================================= */
+    const hwState = { wifi: true, bluetooth: false, torch: false, gps: true, silent: false, guard: true };
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('phoneClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function toggleHW(key, forceVal = null) {
+      hwState[key] = forceVal !== null ? forceVal : !hwState[key];
+      const el = document.getElementById('tile-' + key);
+      const isBlue = (key === 'wifi' || key === 'gps');
+      el.classList.remove('on', 'blue-on');
+      if (hwState[key]) el.classList.add(isBlue ? 'blue-on' : 'on');
+      const statusText = `${key.toUpperCase()} turned ${hwState[key] ? 'ON' : 'OFF'}`;
+      document.getElementById('phoneLog').textContent = '⚡ ' + statusText;
+      triggerShockwave(1.7);
+
+      if (window.LeoAndroidBridge && key === 'torch') {
+        window.LeoAndroidBridge.executeCommand('TOGGLE_TORCH', hwState[key] ? 'ON' : 'OFF');
+      }
+      return statusText;
+    }
+
+    function updateSlider(name, val) {
+      if (name === 'Brightness') document.getElementById('brightVal').textContent = val + '%';
+      if (name === 'Volume') document.getElementById('volVal').textContent = val + '%';
+      document.getElementById('phoneLog').textContent = `🎛️ ${name} set to ${val}%`;
+    }
+
+    function launchApp(appName, url) {
+      document.getElementById('phoneLog').textContent = `🚀 Launching ${appName}...`;
+      triggerShockwave(2.1);
+      if (window.LeoAndroidBridge) {
+        window.LeoAndroidBridge.executeCommand('OPEN_APP', appName);
+      } else {
+        window.open(url, '_blank', 'noopener');
+      }
+    }
+
+    function parseLocalMobileCommand(text) {
+      const q = text.toLowerCase();
+      const actions = [];
+      ['wifi', 'bluetooth', 'torch', 'gps', 'silent'].forEach(hw => {
+        const matchWord = hw === 'wifi' ? (q.includes('wifi') || q.includes('wi-fi')) :
+                          hw === 'torch' ? (q.includes('torch') || q.includes('flashlight')) : q.includes(hw);
+        if (matchWord) {
+          if (q.includes('off') || q.includes('band')) actions.push(toggleHW(hw, false));
+          else if (q.includes('on') || q.includes('kholo') || q.includes('karo')) actions.push(toggleHW(hw, true));
+        }
+      });
+      if (q.includes('open whatsapp') || q.includes('whatsapp kholo')) {
+        launchApp('WhatsApp', 'https://wa.me/');
+        actions.push('Opened WhatsApp');
+      } else if (q.includes('open youtube') || q.includes('youtube kholo')) {
+        launchApp('YouTube', 'https://youtube.com');
+        actions.push('Opened YouTube');
+      } else if (q.includes('open maps') || q.includes('maps kholo')) {
+        launchApp('Maps', 'https://maps.google.com');
+        actions.push('Opened Google Maps');
+      } else if (q.includes('open dialer') || q.includes('call')) {
+        launchApp('Dialer', 'tel:');
+        actions.push('Opened Phone Dialer');
+      }
+      return actions;
+    }
+
+    /* =========================================================
+       4. VOICE RECOGNITION (STT) & VOICE REPLY (TTS)
+    ========================================================= */
+    let ttsEnabled = true;
+    function toggleTTS() {
+      ttsEnabled = !ttsEnabled;
+      const btn = document.getElementById('ttsBtn');
+      btn.textContent = ttsEnabled ? '🔊 Voice Reply: ON' : '🔇 Voice Reply: OFF';
+      btn.classList.toggle('active', ttsEnabled);
+    }
+
+    function speakText(text) {
+      if (!ttsEnabled || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*#_`]/g, '').slice(0, 320);
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.rate = 1.03;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    }
+
+    let recognition = null;
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      recognition = new SR();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.onstart = () => document.getElementById('micBtn').classList.add('listening');
+      recognition.onend = () => document.getElementById('micBtn').classList.remove('listening');
+      recognition.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        document.getElementById('chatInput').value = transcript;
+        sendMessage();
+      };
+    }
+
+    function toggleVoice() {
+      if (!recognition) {
+        appendMsg('ai', 'Voice mic is supported best in Chrome / Edge / Android browsers.');
+        return;
+      }
+      try { recognition.start(); } catch (_) {}
+    }
+
+    /* =========================================================
+       5. OMNI-KNOWLEDGE CHAT ENGINE (SERVER + DIRECT FALLBACK)
+    ========================================================= */
+    let activeDomain = 'all';
+    document.querySelectorAll('.domain-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.domain-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeDomain = tab.dataset.mode;
+      });
+    });
+
+    function appendMsg(role, text) {
+      const box = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    function quickAsk(promptText) {
+      document.getElementById('chatInput').value = promptText;
+      sendMessage();
+    }
+
+    function builtInOmniFallback(query, mode) {
+      const q = query.toLowerCase();
+      if (q.includes('pakistan') || q.includes('turkey') || q.includes('japan') || mode === 'states') {
+        return `🌍 International States Intelligence (LEO SOVEREIGN AI):\n• Pakistan — Capital: Islamabad | Region: South Asia | Nuclear-armed republic & CPEC hub.\n• Türkiye — Capital: Ankara | Transcontinental state bridging Europe & Asia.\n• Japan — Capital: Tokyo | East Asian island nation & global robotics/tech leader.\n\n(Tip: Connect your free GEMINI_API_KEY in Vercel or top settings for live deep answers on all 195 countries!)`;
+      }
+      if (q.includes('ottoman') || q.includes('mughal') || q.includes('history') || mode === 'history') {
+        return `🏛️ World History Archive:\n• Ottoman Empire (1299–1922): Spanned Southeast Europe, Western Asia, and North Africa for over 600 years.\n• Mughal Empire (1526–1857): Unified most of the Indian subcontinent, renowned for architecture (Taj Mahal, Badshahi Mosque) and global trade.\n\nDeveloped by Leo Software Developments.`;
+      }
+      return `🦁 LEO SOVEREIGN AI (Neural Core Active):\nCommand/Query received in [${mode.toUpperCase()}] mode: "${query}".\n\nTo unlock unlimited real-time answers across World History, all 195 International States, and Science, click "Connect Live API Key" at the top and paste your free Google Gemini key!`;
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+      appendMsg('user', text);
+      triggerShockwave(2.3);
+
+      // 1. Check & Execute Live Mobile HUD Actions First
+      const executedActions = parseLocalMobileCommand(text);
+      if (executedActions.length > 0 && text.split(' ').length <= 7) {
+        const reply = `✅ Mobile Agent Executed:\n• ${executedActions.join('\n• ')}\n\nDeveloped by Leo Software Developments.`;
+        appendMsg('ai', reply);
+        speakText(executedActions.join('. '));
+        return;
+      }
+
+      const thinkingEl = appendMsg('ai', '⚡ Processing through Leo Sovereign Neural Core...');
+
+      // 2. Try Vercel Backend (/api/chat) first, then Client Saved Gemini Key, then Built-In Core
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, mode: activeDomain })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.reply) {
+            const prefix = executedActions.length ? `✅ Executed: ${executedActions.join(', ')}\n\n` : '';
+            thinkingEl.textContent = prefix + data.reply;
+            speakText(data.reply);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      const clientKey = localStorage.getItem('LEO_GEMINI_KEY');
+      if (clientKey) {
+        try {
+          const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(clientKey)}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `You are LEO SOVEREIGN AI, an advanced Omni-Knowledge & Mobile Control Assistant developed by Leo Software Developments. Focus mode: ${activeDomain}. Give clear, accurate, concise answers covering World History, International States, Science, or Mobile Control. User: ${text}`
+                }]
+              }]
+            })
+          });
+          const gData = await gRes.json();
+          const aiText = gData?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (aiText) {
+            const prefix = executedActions.length ? `✅ Executed: ${executedActions.join(', ')}\n\n` : '';
+            thinkingEl.textContent = prefix + aiText;
+            speakText(aiText);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      const fallback = builtInOmniFallback(text, activeDomain);
+      const prefix = executedActions.length ? `✅ Executed: ${executedActions.join(', ')}\n\n` : '';
+      thinkingEl.textContent = prefix + fallback;
+      speakText(fallback);
+    }
+
+    /* =========================================================
+       6. MODALS & CLIENT API KEY STORAGE
+    ========================================================= */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+      if (id === 'apiModal') {
+        document.getElementById('clientApiKeyInput').value = localStorage.getItem('LEO_GEMINI_KEY') || '';
+      }
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function saveClientKey() {
+      const val = document.getElementById('clientApiKeyInput').value.trim();
+      if (val) {
+        localStorage.setItem('LEO_GEMINI_KEY', val);
+        document.getElementById('keySaveStatus').textContent = '✅ API Key saved in browser! Omni-Knowledge AI is now live.';
+      } else {
+        localStorage.removeItem('LEO_GEMINI_KEY');
+        document.getElementById('keySaveStatus').textContent = 'Key removed.';
+      }
+    }
+  </script>
+</body>
+</html>
